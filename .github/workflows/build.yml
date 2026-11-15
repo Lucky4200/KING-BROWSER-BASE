@@ -57,7 +57,10 @@ jobs:
           STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
         run: |
           chmod +x ./*.sh
-          ./build.sh
+          # GNU timeout runs the build in its own process group. When the
+          # compile budget expires, terminate the full Siso/Clang tree before
+          # the following cache-save step archives the output directory.
+          timeout --signal=TERM --kill-after=30s 345m ./build.sh
 
       # Save compiled objects after the build step's time budget, even if it times out.
       - name: Save Chromium compile cache
